@@ -1,386 +1,593 @@
 
 import * as THREE from
-  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 import { GLTFLoader } from
-  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
-// ===============================
+// =====================================
 // SAMARKAND BUS SIMULATOR
-// 3D ENGINE
-// ===============================
+// COMPLETE GAME.JS
+// =====================================
 
 const game = document.getElementById('game');
 const loading = document.getElementById('loading');
 
-let scene, camera, renderer;
+let scene;
+let camera;
+let renderer;
 let bus = null;
 let clock;
 
-// ===============================
-// LOADING MESSAGE
-// ===============================
+let currentProgress = 0;
+let gameStarted = false;
 
-function showLoading(message) {
-  loading.style.display = 'flex';
-  loading.innerHTML = `
-    <h1>SAMARKAND BUS SIMULATOR</h1>
-    <p>${message}</p>
-  `;
+// =====================================
+// LOADING SYSTEM
+// =====================================
+
+function updateLoading(percent, message) {
+
+    const safePercent = Math.max(
+        0,
+        Math.min(100, Math.floor(percent))
+    );
+
+    currentProgress = Math.max(
+        currentProgress,
+        safePercent
+    );
+
+    const fill =
+        document.getElementById('progress-fill');
+
+    const text =
+        document.getElementById('progress-text');
+
+    const status =
+        document.getElementById('loading-status');
+
+    if (fill) {
+        fill.style.width = currentProgress + '%';
+    }
+
+    if (text) {
+        text.textContent = currentProgress + '%';
+    }
+
+    if (status && message) {
+        status.textContent = message;
+    }
 }
 
 function hideLoading() {
-  loading.style.display = 'none';
+
+    updateLoading(
+        100,
+        'O‘yin tayyor!'
+    );
+
+    setTimeout(() => {
+
+        if (loading) {
+            loading.style.display = 'none';
+        }
+
+    }, 500);
 }
 
-// ===============================
-// SCENE
-// ===============================
+function loadingError(message) {
+
+    const status =
+        document.getElementById('loading-status');
+
+    if (status) {
+        status.textContent = message;
+    }
+
+    console.error(message);
+}
+
+// =====================================
+// CREATE SCENE
+// =====================================
 
 function createScene() {
-  scene = new THREE.Scene();
 
-  scene.background = new THREE.Color(0x87ceeb);
+    scene = new THREE.Scene();
 
-  scene.fog = new THREE.Fog(
-    0x87ceeb,
-    65,
-    160
-  );
+    scene.background = new THREE.Color(0x87ceeb);
 
-  clock = new THREE.Clock();
+    scene.fog = new THREE.Fog(
+        0x87ceeb,
+        65,
+        160
+    );
+
+    clock = new THREE.Clock();
 }
 
-// ===============================
-// CAMERA
-// ===============================
+// =====================================
+// CREATE CAMERA
+// =====================================
 
 function createCamera() {
-  camera = new THREE.PerspectiveCamera(
-    65,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    300
-  );
 
-  camera.position.set(12, 7, 14);
+    camera = new THREE.PerspectiveCamera(
+        65,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        300
+    );
 
-  camera.lookAt(0, 2, 0);
+    camera.position.set(
+        12,
+        7,
+        14
+    );
+
+    camera.lookAt(
+        0,
+        2,
+        0
+    );
 }
 
-// ===============================
-// RENDERER
-// ===============================
+// =====================================
+// CREATE RENDERER
+// =====================================
 
 function createRenderer() {
-  renderer = new THREE.WebGLRenderer({
-    antialias: false,
-    alpha: false,
-    powerPreference: 'high-performance'
-  });
 
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1.5)
-  );
+    renderer = new THREE.WebGLRenderer({
 
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
+        antialias: false,
 
-  renderer.shadowMap.enabled = false;
+        alpha: false,
 
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+        powerPreference: 'high-performance'
 
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    });
 
-  renderer.toneMappingExposure = 1.15;
+    renderer.setPixelRatio(
+        Math.min(
+            window.devicePixelRatio,
+            1.5
+        )
+    );
 
-  game.appendChild(renderer.domElement);
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+    renderer.shadowMap.enabled = false;
+
+    renderer.outputColorSpace =
+        THREE.SRGBColorSpace;
+
+    renderer.toneMapping =
+        THREE.ACESFilmicToneMapping;
+
+    renderer.toneMappingExposure = 1.15;
+
+    game.appendChild(
+        renderer.domElement
+    );
 }
 
-// ===============================
+// =====================================
 // LIGHTING
-// ===============================
+// =====================================
 
 function createLights() {
-  const ambient = new THREE.HemisphereLight(
-    0xffffff,
-    0x52616b,
-    2
-  );
 
-  scene.add(ambient);
+    const ambient =
+        new THREE.HemisphereLight(
+            0xffffff,
+            0x52616b,
+            2
+        );
 
-  const sunlight = new THREE.DirectionalLight(
-    0xffffff,
-    2.2
-  );
+    scene.add(ambient);
 
-  sunlight.position.set(35, 55, 25);
+    const sunlight =
+        new THREE.DirectionalLight(
+            0xffffff,
+            2.2
+        );
 
-  scene.add(sunlight);
+    sunlight.position.set(
+        35,
+        55,
+        25
+    );
+
+    scene.add(sunlight);
 }
 
-// ===============================
-// 100 x 100 METER MAP
-// ===============================
+// =====================================
+// CREATE 100 x 100 MAP
+// =====================================
 
 function createMap() {
 
-  // Ground
+    // Ground
 
-  const groundGeometry = new THREE.PlaneGeometry(
-    100,
-    100
-  );
+    const ground =
+        new THREE.Mesh(
 
-  const groundMaterial = new THREE.MeshStandardMaterial({
-    color: 0x527b43,
-    roughness: 1
-  });
+            new THREE.PlaneGeometry(
+                100,
+                100
+            ),
 
-  const ground = new THREE.Mesh(
-    groundGeometry,
-    groundMaterial
-  );
+            new THREE.MeshStandardMaterial({
 
-  ground.rotation.x = -Math.PI / 2;
+                color: 0x527b43,
 
-  ground.position.y = -0.03;
+                roughness: 1
 
-  scene.add(ground);
+            })
 
-  // Road
+        );
 
-  const roadGeometry = new THREE.PlaneGeometry(
-    12,
-    100
-  );
+    ground.rotation.x = -Math.PI / 2;
 
-  const roadMaterial = new THREE.MeshStandardMaterial({
-    color: 0x33383d,
-    roughness: 0.95
-  });
+    ground.position.y = -0.03;
 
-  const road = new THREE.Mesh(
-    roadGeometry,
-    roadMaterial
-  );
+    scene.add(ground);
 
-  road.rotation.x = -Math.PI / 2;
+    // Road
 
-  road.position.y = 0.01;
+    const road =
+        new THREE.Mesh(
 
-  scene.add(road);
+            new THREE.PlaneGeometry(
+                12,
+                100
+            ),
 
-  // Road markings
+            new THREE.MeshStandardMaterial({
 
-  for (let z = -46; z <= 46; z += 8) {
+                color: 0x33383d,
 
-    const line = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.18, 4),
-      new THREE.MeshBasicMaterial({
-        color: 0xffffff
-      })
-    );
+                roughness: 0.95
 
-    line.rotation.x = -Math.PI / 2;
+            })
 
-    line.position.set(0, 0.035, z);
+        );
 
-    scene.add(line);
-  }
+    road.rotation.x = -Math.PI / 2;
 
-  // Map boundary
+    road.position.y = 0.01;
 
-  const boundary = new THREE.GridHelper(
-    100,
-    20,
-    0x9acb80,
-    0x77966b
-  );
+    scene.add(road);
 
-  boundary.position.y = 0.025;
+    // Road markings
 
-  scene.add(boundary);
+    const lineMaterial =
+        new THREE.MeshBasicMaterial({
+
+            color: 0xffffff
+
+        });
+
+    for (
+        let z = -46;
+        z <= 46;
+        z += 8
+    ) {
+
+        const line =
+            new THREE.Mesh(
+
+                new THREE.PlaneGeometry(
+                    0.18,
+                    4
+                ),
+
+                lineMaterial
+
+            );
+
+        line.rotation.x = -Math.PI / 2;
+
+        line.position.set(
+            0,
+            0.035,
+            z
+        );
+
+        scene.add(line);
+    }
+
+    // Map boundary
+
+    const boundary =
+        new THREE.GridHelper(
+            100,
+            20,
+            0x9acb80,
+            0x77966b
+        );
+
+    boundary.position.y = 0.025;
+
+    scene.add(boundary);
 }
 
-// ===============================
-// BUS MODEL
-// ===============================
+// =====================================
+// LOAD BUS MODEL
+// =====================================
 
 function loadBus() {
 
-  showLoading('Avtobus modeli yuklanmoqda...');
+    updateLoading(
+        0,
+        'Avtobus modeli yuklanmoqda...'
+    );
 
-  const loader = new GLTFLoader();
+    const loader = new GLTFLoader();
 
-  loader.load(
-    './assets/bus.glb',
+    loader.load(
 
-    function(gltf) {
+        './assets/bus.glb',
 
-      bus = gltf.scene;
+        function(gltf) {
 
-      bus.name = 'ISUZU_SAZ_HC40';
+            try {
 
-      // Model dimensions
+                updateLoading(
+                    95,
+                    'Avtobus tayyorlanmoqda...'
+                );
 
-      const box = new THREE.Box3().setFromObject(bus);
+                bus = gltf.scene;
 
-      const size = new THREE.Vector3();
+                bus.name = 'ISUZU_SAZ_HC40';
 
-      box.getSize(size);
+                // Calculate dimensions
 
-      // Normalize model size
+                const box =
+                    new THREE.Box3().setFromObject(bus);
 
-      const horizontalSize = Math.max(
-        size.x,
-        size.z
-      );
+                const size =
+                    new THREE.Vector3();
 
-      if (horizontalSize > 0) {
-        const scale = 9 / horizontalSize;
-        bus.scale.multiplyScalar(scale);
-      }
+                box.getSize(size);
 
-      // Center model
+                const horizontalSize =
+                    Math.max(
+                        size.x,
+                        size.z
+                    );
 
-      const center = new THREE.Box3().setFromObject(bus);
+                // Normalize size
 
-      const centerPoint = new THREE.Vector3();
+                if (horizontalSize > 0) {
 
-      center.getCenter(centerPoint);
+                    const scale =
+                        9 / horizontalSize;
 
-      bus.position.x -= centerPoint.x;
-      bus.position.z -= centerPoint.z;
+                    bus.scale.multiplyScalar(
+                        scale
+                    );
+                }
 
-      const finalBox = new THREE.Box3().setFromObject(bus);
+                // Center model
 
-      bus.position.y -= finalBox.min.y;
+                const centerBox =
+                    new THREE.Box3().setFromObject(bus);
 
-      scene.add(bus);
+                const centerPoint =
+                    new THREE.Vector3();
 
-      console.log('ISUZU BUS LOADED');
-      console.log('Bus parts:', []);
+                centerBox.getCenter(
+                    centerPoint
+                );
 
-      bus.traverse(function(object) {
-        if (object.isMesh) {
-          object.frustumCulled = true;
+                bus.position.x -= centerPoint.x;
 
-          if (object.material) {
-            object.material.side = THREE.FrontSide;
-          }
+                bus.position.z -= centerPoint.z;
+
+                // Place on ground
+
+                const finalBox =
+                    new THREE.Box3().setFromObject(bus);
+
+                bus.position.y -= finalBox.min.y;
+
+                // Model optimization
+
+                bus.traverse(function(object) {
+
+                    if (object.isMesh) {
+
+                        object.frustumCulled = true;
+
+                    }
+
+                });
+
+                scene.add(bus);
+
+                console.log(
+                    'BUS MODEL LOADED SUCCESSFULLY'
+                );
+
+                console.log(
+                    'Bus object:',
+                    bus
+                );
+
+                hideLoading();
+
+            } catch (error) {
+
+                console.error(
+                    'BUS PROCESSING ERROR:',
+                    error
+                );
+
+                loadingError(
+                    'Avtobus modelini tayyorlashda xatolik!'
+                );
+            }
+        },
+
+        function(xhr) {
+
+            if (xhr.total > 0) {
+
+                const percent =
+                    (xhr.loaded / xhr.total) * 95;
+
+                updateLoading(
+                    percent,
+                    'Avtobus yuklanmoqda...'
+                );
+
+            } else {
+
+                updateLoading(
+                    currentProgress,
+                    'Avtobus yuklanmoqda...'
+                );
+            }
+        },
+
+        function(error) {
+
+            console.error(
+                'BUS LOAD ERROR:',
+                error
+            );
+
+            loadingError(
+                'Avtobus yuklanmadi! assets/bus.glb manzilini tekshiring.'
+            );
         }
-      });
-
-      hideLoading();
-    },
-
-    function(xhr) {
-
-      if (xhr.total > 0) {
-        const percent = Math.round(
-          xhr.loaded / xhr.total * 100
-        );
-
-        showLoading(
-          'Avtobus yuklanmoqda: ' + percent + '%'
-        );
-      }
-    },
-
-    function(error) {
-
-      console.error('BUS LOAD ERROR:', error);
-
-      showLoading(
-        'Avtobus yuklanmadi. assets/bus.glb manzilini tekshiring.'
-      );
-    }
-  );
+    );
 }
 
-// ===============================
+// =====================================
 // WINDOW RESIZE
-// ===============================
+// =====================================
 
 function resizeGame() {
 
-  if (!camera || !renderer) return;
+    if (!camera || !renderer) {
+        return;
+    }
 
-  camera.aspect =
-    window.innerWidth / window.innerHeight;
+    camera.aspect =
+        window.innerWidth /
+        window.innerHeight;
 
-  camera.updateProjectionMatrix();
+    camera.updateProjectionMatrix();
 
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
 
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1.5)
-  );
+    renderer.setPixelRatio(
+        Math.min(
+            window.devicePixelRatio,
+            1.5
+        )
+    );
 }
 
 window.addEventListener(
-  'resize',
-  resizeGame
+    'resize',
+    resizeGame
 );
 
-// ===============================
+// =====================================
 // GAME LOOP
-// ===============================
+// =====================================
 
 function animate() {
 
-  requestAnimationFrame(animate);
+    requestAnimationFrame(animate);
 
-  const delta = Math.min(
-    clock.getDelta(),
-    0.05
-  );
+    if (!renderer || !scene || !camera) {
+        return;
+    }
 
-  if (bus) {
-    // Bus is ready for future controls.
-    bus.updateMatrixWorld();
-  }
+    const delta =
+        Math.min(
+            clock.getDelta(),
+            0.05
+        );
 
-  renderer.render(scene, camera);
+    if (bus) {
+
+        bus.updateMatrixWorld();
+
+    }
+
+    renderer.render(
+        scene,
+        camera
+    );
 }
 
-// ===============================
+// =====================================
 // START GAME
-// ===============================
+// =====================================
 
 function startGame() {
 
-  try {
+    if (gameStarted) {
+        return;
+    }
 
-    createScene();
+    gameStarted = true;
 
-    createCamera();
-
-    createRenderer();
-
-    createLights();
-
-    createMap();
-
-    loadBus();
-
-    animate();
-
-  } catch (error) {
-
-    console.error(error);
-
-    showLoading(
-      'O‘yinni ishga tushirishda xatolik yuz berdi.'
+    updateLoading(
+        0,
+        '3D dvigatel ishga tushmoqda...'
     );
-  }
+
+    try {
+
+        createScene();
+
+        createCamera();
+
+        createRenderer();
+
+        createLights();
+
+        createMap();
+
+        updateLoading(
+            0,
+            'Avtobus modeli yuklanmoqda...'
+        );
+
+        animate();
+
+        loadBus();
+
+    } catch (error) {
+
+        console.error(
+            'GAME START ERROR:',
+            error
+        );
+
+        loadingError(
+            'O‘yinni ishga tushirishda xatolik!'
+        );
+    }
 }
+
+// =====================================
+// INITIALIZATION
+// =====================================
 
 startGame();
