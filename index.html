@@ -8,14 +8,27 @@
     maximum-scale=1.0, user-scalable=no">
 
   <title>Samarkand Bus Simulator</title>
-
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div id="loading">
-    <h1>SAMARKAND BUS SIMULATOR</h1>
-    <p>O'yin tayyorlanmoqda...</p>
+    <div class="loading-content">
+      <h1>SAMARKAND BUS SIMULATOR</h1>
+
+      <div id="loading-status">
+        O'yin yuklanmoqda...
+      </div>
+
+      <div class="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+
+      <div class="progress-info">
+        <span id="progress-text">0%</span>
+        <span>100%</span>
+      </div>
+    </div>
   </div>
 
   <div id="game"></div>
