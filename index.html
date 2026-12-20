@@ -2,38 +2,94 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0,
-    maximum-scale=1.0, user-scalable=no">
-
-  <title>Samarkand Bus Simulator</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#071521">
+<title>Samarkand Bus Simulator</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
 
-  <div id="loading">
-    <div class="loading-content">
-      <h1>SAMARKAND BUS SIMULATOR</h1>
+<div id="loading-screen">
+  <div class="loading-content">
+    <div class="loading-logo">SBS</div>
+    <h1>SAMARKAND BUS<br>SIMULATOR</h1>
+    <p id="loading-status">O'yin tayyorlanmoqda...</p>
 
-      <div id="loading-status">
-        O'yin yuklanmoqda...
-      </div>
-
-      <div class="progress-track">
-        <div id="progress-fill"></div>
-      </div>
-
-      <div class="progress-info">
-        <span id="progress-text">0%</span>
-        <span>100%</span>
-      </div>
+    <div class="progress-info">
+      <span>YUKLANMOQDA</span>
+      <span id="progress-text">0%</span>
     </div>
+
+    <div class="progress-track">
+      <div id="progress-fill"></div>
+    </div>
+
+    <p id="loading-detail">Grafik tizim ishga tushmoqda</p>
+    <p id="loading-error"></p>
+    <button id="retry-button" hidden>QAYTA URINISH</button>
+  </div>
+</div>
+
+<div id="game-container"></div>
+
+<div id="start-screen" hidden>
+  <div class="start-panel">
+    <h1>SAMARKAND BUS SIMULATOR</h1>
+    <p>ISUZU SAZ HC 40</p>
+    <button id="start-button">O'YINNI BOSHLASH</button>
+  </div>
+</div>
+
+<div id="game-ui" hidden>
+
+  <div class="top-bar">
+    <div class="ui-box">
+      <span>TEZLIK</span>
+      <strong id="speed">0</strong>
+      <small>KM/H</small>
+    </div>
+
+    <div class="ui-box gear-box">
+      <span>UZATMA</span>
+      <strong id="gear-display">N</strong>
+    </div>
+
+    <button id="camera-button">FPP / TPP</button>
+    <button id="engine-button">ENGINE</button>
   </div>
 
-  <div id="game"></div>
+  <div class="left-controls">
+    <button id="steer-left" class="control-button">◀</button>
+    <button id="steer-right" class="control-button">▶</button>
+  </div>
 
-  <script type="module" src="game.js"></script>
+  <div class="right-controls">
+    <button id="accelerator" class="pedal gas">GAZ</button>
+    <button id="brake" class="pedal">TORMOZ</button>
+    <button id="clutch" class="pedal">CLUTCH</button>
+  </div>
 
+  <div class="bottom-controls">
+    <button id="gear-up">UZATMA +</button>
+    <button id="gear-down">UZATMA -</button>
+    <button id="gear-neutral">N</button>
+    <button id="reverse-button">R</button>
+    <button id="lights-button">CHIROQ</button>
+    <button id="signal-button">BURILISH</button>
+  </div>
+
+  <div id="game-message"></div>
+</div>
+
+<script type="module" src="./game.js"></script>
 </body>
 </html>
